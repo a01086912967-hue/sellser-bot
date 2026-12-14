@@ -1913,7 +1913,7 @@ async def check_expired_licenses():
 
 @bot.event
 async def on_message(message):
-  if message.author.bot:
+  if message.author.bot or is_migrated():
     return
 
   # ---------- 토비야 (AI 마스코트, 반말) ----------
@@ -2582,9 +2582,80 @@ async def autosave():
     print(f"[메인 패널] 갱신 오류: {e}")
 
 
+# ==========================================
+# 구매로그 봇으로 이전 (한 번만)
+#   켜지면 데이터를 로그 채널에 올리고 → 구매로그 봇이 자동으로 가져가요.
+#   그 뒤로 이 봇은 명령어·버튼·토비·만료 확인을 모두 꺼요.
+# ==========================================
+MIGRATED_FLAG = os.path.join(DATA_DIR, "migrated_to_buylog")
+EXPORT_MARK = "[SELLER_EXPORT v1]"
+
+
+def is_migrated() -> bool:
+  return os.path.exists(MIGRATED_FLAG)
+
+
+async def migrate_to_buylog() -> bool:
+  ch = bot.get_channel(LOG_CHANNEL_ID)
+  if ch is None:
+    try:
+      ch = await bot.fetch_channel(LOG_CHANNEL_ID)
+    except discord.HTTPException as e:
+      print(f"[이전] 로그 채널을 못 찾았어요: {e}")
+      return False
+  save_data(force=True)
+  save_toby_memory()
+  files = []
+  for path, name in (
+      (DATA_FILE, "seller_data.json"),
+      (PRICE_FILE, "prices.json"),
+      (SLOT_FILE, "slots.json"),
+      (TOBY_MEMORY_FILE, "toby_memory.json"),
+  ):
+    if os.path.exists(path):
+      files.append(discord.File(path, filename=name))
+  try:
+    await ch.send(
+        f"{EXPORT_MARK}\n셀러 봇 데이터를 구매로그 봇으로 옮겨요. 구매로그 봇이"
+        " 자동으로 가져가고, 이 봇은 기능을 꺼요.",
+        files=files,
+    )
+  except discord.HTTPException as e:
+    print(f"[이전] 데이터를 올리지 못했어요: {e}")
+    return False
+  # 예전 메인 패널 · 관리자 패널 지우기 (구매로그 봇이 새로 올려요)
+  for pair in list(menu_messages):
+    c = bot.get_channel(pair[0])
+    if c:
+      try:
+        await c.get_partial_message(pair[1]).delete()
+      except discord.HTTPException:
+        pass
+  pc = bot.get_channel(ADMIN_PANEL_CHANNEL_ID)
+  for st in user_ticket_state.values():
+    if pc and st.get("panel_message_id"):
+      try:
+        await pc.get_partial_message(st["panel_message_id"]).delete()
+      except discord.HTTPException:
+        pass
+  with open(MIGRATED_FLAG, "w", encoding="utf-8") as f:
+    f.write(datetime.now().isoformat())
+  print("[이전] 구매로그 봇으로 옮기기 완료 - 이제 이 봇은 기능을 꺼요.")
+  return True
+
+
 @bot.event
 async def on_ready():
   print(f"로그인 성공: {bot.user.name}")
+  if is_migrated() or await migrate_to_buylog():
+    # 명령어 목록에서도 지워요
+    bot.tree.clear_commands(guild=None)
+    try:
+      await bot.tree.sync()
+    except discord.HTTPException:
+      pass
+    print("[이전] 구매로그 봇으로 옮겨져서 이 봇은 쉬고 있어요. (Railway에서 꺼도 돼요)")
+    return
   try:
     bot.add_view(MainMenuViewV2())
     bot.add_view(TicketInfoView())  # 티켓 안내 버튼 (재시작 후에도 동작)
