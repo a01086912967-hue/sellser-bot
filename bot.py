@@ -28,7 +28,7 @@ LOG_CHANNEL_ID = 1540722623883911250  # 개인정보 및 로그 저장 채널 ID
 ADMIN_PANEL_CHANNEL_ID = 1540725362776871034  # 관리자 제어 패널 채널 ID
 LICENSE_ROLE_ID = 1540733768275333270  # 라이센스 보유자 역할 ID
 # 메인 패널 '웹에서 접수하기' 버튼이 여는 주소 (릴리웨이 사이트 진행자 신청)
-APPLY_URL = (os.getenv("APPLY_URL") or "https://sodx.shop/#/apply").strip()
+APPLY_URL = (os.getenv("APPLY_URL") or "https://www.sodx.shop/#/apply").strip()
 IMAGE_FILE_NAME = "guide.png"  # 안내 이미지
 
 ACCOUNT_TEXT = "우리은행 `49306531218364` (ㅈㅈㅎ)"  # 입금 계좌 안내 문구
