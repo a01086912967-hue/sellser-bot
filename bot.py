@@ -348,14 +348,14 @@ def recruit_line_discord() -> str:
   if i["state"] == "open":
     if i["end"]:
       e = _ts(i["end"])
-      return f"**모집 중** · <t:{e}:f> 마감 (<t:{e}:R>)"
-    return "**모집 중** · 마감일 없음"
+      return f"🟢 **모집 중** · <t:{e}:f> 마감 (<t:{e}:R>)"
+    return "🟢 **모집 중** · 마감일 없음"
   if i["state"] == "soon":
     s = _ts(i["start"])
-    return f"**모집 예정** · <t:{s}:f> 시작 (<t:{s}:R>)"
+    return f"🟡 **모집 예정** · <t:{s}:f> 시작 (<t:{s}:R>)"
   if i["state"] == "ended":
-    return f"**모집 마감** · <t:{_ts(i['end'])}:f> 종료"
-  return "**지금은 모집 기간이 아니에요**"
+    return f"🔴 **모집 마감** · <t:{_ts(i['end'])}:f> 종료"
+  return "🔴 **지금은 모집 기간이 아니에요**"
 
 
 _WEEK = "월화수목금토일"
@@ -479,10 +479,10 @@ def docs_summary(user_id) -> str:
       at = _parse_iso(d[kind].get("at"))
       when = f" · <t:{_ts(at)}:R> 제출" if at else ""
       lines.append(
-          f"**{info['name']}** · 제출 완료 · 확인번호 `{d[kind].get('serial') or '-'}`{when}"
+          f"✅ **{info['name']}** · 확인번호 `{d[kind].get('serial') or '-'}`{when}"
       )
     else:
-      lines.append(f"**{info['name']}** · 미제출")
+      lines.append(f"❌ **{info['name']}** · 미제출")
   return "\n".join(lines)
 
 
@@ -1088,7 +1088,7 @@ async def open_ticket(
   if via_web:
     await ticket_channel.send(
         f"{member.mention} 님 안녕하세요. <@&{ADMIN_ROLE_ID}> 가 곧 옵니다.\n"
-        "**웹으로 접수된 신청서**예요. 개인정보 수집 동의와 서류 제출이"
+        "🌐 **웹으로 접수된 신청서**예요. 개인정보 수집 동의와 서류 제출이"
         " 끝났어요.\n아래 안내에 따라 나머지 인증(계좌 · 전화번호 · 거래 내역)을"
         " 봇을 멘션해서 보내 주세요."
     )
@@ -1624,7 +1624,7 @@ class AdminControlView(discord.ui.View):
         )
     if not PUBLIC_URL:
       embed.add_field(
-          name="참고", value="PUBLIC_URL이 없어 웹 열람 버튼을 만들 수 없어요.", inline=False
+          name="⚠️", value="PUBLIC_URL이 없어 웹 열람 버튼을 만들 수 없어요.", inline=False
       )
     embed.set_footer(
         text="문서확인번호로 발급처(정부24·대법원 전자가족관계·홈택스·위택스)의"
@@ -2155,7 +2155,7 @@ class MainMenuViewV2(discord.ui.LayoutView):
     c.add_item(discord.ui.Separator())
     c.add_item(
         discord.ui.Section(
-            "**디스코드에서 신청**\n-# 매체 선택 → 신청서 작성 → 내 티켓 생성",
+            "**📝 디스코드에서 신청**\n-# 매체 선택 → 신청서 작성 → 내 티켓 생성",
             accessory=btn(
                 "신청하기", discord.ButtonStyle.primary, "main_apply_v2",
                 self.apply_callback,
@@ -2165,7 +2165,7 @@ class MainMenuViewV2(discord.ui.LayoutView):
     if PUBLIC_URL:
       c.add_item(
           discord.ui.Section(
-              "**웹에서 접수하기**\n-# 신청서 + 서류 업로드를 한 번에 (PC · 모바일)",
+              "**🌐 웹에서 접수하기**\n-# 신청서 + 서류 업로드를 한 번에 (PC · 모바일)",
               accessory=discord.ui.Button(
                   label="웹 접수", style=discord.ButtonStyle.link,
                   url=f"{PUBLIC_URL}/",
@@ -2174,7 +2174,7 @@ class MainMenuViewV2(discord.ui.LayoutView):
       )
     c.add_item(
         discord.ui.Section(
-            "**라이센스 등록**\n-# 발급받은 코드를 입력하면 역할이 지급돼요",
+            "**🔑 라이센스 등록**\n-# 발급받은 코드를 입력하면 역할이 지급돼요",
             accessory=btn(
                 "등록", discord.ButtonStyle.success, "main_register_license_v2",
                 self.register_license_callback,
@@ -2183,7 +2183,7 @@ class MainMenuViewV2(discord.ui.LayoutView):
     )
     c.add_item(
         discord.ui.Section(
-            "**조건 · 가격**\n-# 매체별 신청 조건과 이용 금액",
+            "**📋 조건 · 가격**\n-# 매체별 신청 조건과 이용 금액",
             accessory=btn(
                 "보기", discord.ButtonStyle.secondary, "main_info_v2",
                 self.info_callback,
@@ -2354,11 +2354,11 @@ def build_guide_embed(state: dict) -> discord.Embed:
       name="4. 서류 인증 (웹 제출)",
       value=(
           f"ㆍ {doc_names}\n주민등록번호 뒷자리는 **비공개**로 발급해 주세요.\n\n"
-          "아래 **서류 제출하기** 버튼(웹)으로만 올려 주세요."
-          " **이 채널에는 절대 올리지 마세요.**\n"
+          "📄 아래 **서류 제출하기** 버튼(웹)으로만 올려 주세요."
+          " ⚠️ **이 채널에는 절대 올리지 마세요.**\n"
           "서류는 암호화해서 보관하고, 진행자 기간이 끝나거나 신청이 거절되면"
           " 자동으로 파기돼요."
-          + ("\n\n웹 접수 때 이미 제출했어요." if state.get("via_web") else "")
+          + ("\n\n✅ 웹 접수 때 이미 제출했어요." if state.get("via_web") else "")
       ),
       inline=False,
   )
@@ -2373,6 +2373,7 @@ async def send_verification_guide(channel, state: dict):
     view.add_item(
         discord.ui.Button(
             label="서류 제출하기 (웹)",
+            emoji="📄",
             style=discord.ButtonStyle.link,
             url=f"{PUBLIC_URL}/docs/{channel.id}",
         )
@@ -2699,54 +2700,6 @@ async def make_main(interaction: discord.Interaction):
   save_data()
   await interaction.response.send_message(
       "메인 메뉴 생성 완료!", ephemeral=True
-  )
-
-
-@bot.tree.command(
-    name="메인메뉴수정",
-    description="[관리자] 이미 있는 메인 메뉴 메시지를 새 패널로 바꿉니다.",
-)
-@app_commands.describe(
-    메시지아이디="바꿀 메인 메뉴 메시지 ID (메시지 우클릭 > ID 복사)",
-    채널="메시지가 있는 채널 (비우면 지금 채널)",
-)
-@app_commands.checks.has_permissions(administrator=True)
-async def edit_main(
-    interaction: discord.Interaction,
-    메시지아이디: str,
-    채널: discord.TextChannel = None,
-):
-  await interaction.response.defer(ephemeral=True)
-  channel = 채널 or interaction.channel
-  try:
-    msg_id = int(메시지아이디.strip().split("-")[-1].split("/")[-1])
-    msg = await channel.fetch_message(msg_id)
-  except (ValueError, discord.NotFound):
-    await interaction.followup.send(
-        f"❌ {channel.mention} 채널에서 그 메시지를 못 찾았어요. 채널을 같이 골라 주세요.",
-        ephemeral=True,
-    )
-    return
-  except discord.Forbidden:
-    await interaction.followup.send("❌ 그 채널을 볼 권한이 없어요.", ephemeral=True)
-    return
-  if msg.author.id != bot.user.id:
-    await interaction.followup.send(
-        "❌ 봇이 보낸 메시지만 바꿀 수 있어요.", ephemeral=True
-    )
-    return
-  try:
-    await msg.edit(content=None, embeds=[], attachments=[], view=MainMenuViewV2())
-  except discord.HTTPException as e:
-    await interaction.followup.send(f"❌ 수정 실패: {e}", ephemeral=True)
-    return
-  pair = [msg.channel.id, msg.id]
-  if pair not in ui_messages["menu_messages"]:
-    ui_messages["menu_messages"].append(pair)
-    save_data()
-  await interaction.followup.send(
-      f"✅ {msg.jump_url} 를 새 패널로 바꿨어요. 이제 모집 상태가 바뀌면 자동으로 갱신돼요.",
-      ephemeral=True,
   )
 
 
@@ -3123,7 +3076,7 @@ class RecruitAdminView(discord.ui.LayoutView):
     c = discord.ui.Container(accent_colour=PASTEL_PINK)
     c.add_item(
         discord.ui.TextDisplay(
-            "## 진행자 모집 관리\n"
+            "## ⚙️ 진행자 모집 관리\n"
             "-# 여기서 바꾸면 메인 메뉴와 웹 접수 페이지에 바로 반영돼요"
         )
     )
@@ -3139,7 +3092,7 @@ class RecruitAdminView(discord.ui.LayoutView):
     if PUBLIC_URL:
       info += f"\n**웹 접수 주소** · {PUBLIC_URL}"
     if not _fernet:
-      info += "\n`DOC_KEY`가 없어서 지금은 서류를 받을 수 없어요."
+      info += "\n⚠️ `DOC_KEY`가 없어서 지금은 서류를 받을 수 없어요."
     c.add_item(discord.ui.TextDisplay(info))
     c.add_item(discord.ui.Separator())
 
@@ -3203,7 +3156,7 @@ class DocAdminView(discord.ui.View):
       return
     ok = await purge_docs(self.user_id, "관리자 수동 파기", interaction.user)
     await interaction.response.edit_message(
-        content="서류를 파기했어요." if ok else "보관 중인 서류가 없어요.",
+        content="🗑️ 서류를 파기했어요." if ok else "보관 중인 서류가 없어요.",
         embed=None,
         view=None,
     )
@@ -3402,12 +3355,12 @@ def page(title: str, body: str, user=None, status: int = 200):
   )
 
 
-def msg_page(title, text, user=None, status=200, emoji="", button=None):
+def msg_page(title, text, user=None, status=200, emoji="💌", button=None):
   btn = ""
   if button:
     btn = f'<a class="btn" href="{E(button[1])}" style="margin-top:18px">{E(button[0])}</a>'
   body = (
-      f'<div class="card center"><h1 style="margin-top:4px">{E(title)}</h1>'
+      f'<div class="card center"><div class="emoji">{emoji}</div><h1>{E(title)}</h1>'
       f'<p class="sub">{text}</p>{btn}</div>'
   )
   return page(title, body, user, status)
@@ -3452,7 +3405,7 @@ def _doc_fields_html(user_id=None) -> str:
     )
     req = "" if kind in have else " required"
     out.append(
-        f'<div class="doc"><strong>{E(d["name"])}</strong><p>{E(d["guide"])}</p>{done}'
+        f'<div class="doc"><strong>📄 {E(d["name"])}</strong><p>{E(d["guide"])}</p>{done}'
         f'<label class="file"><input type="file" name="doc_{kind}"'
         f' accept="image/jpeg,image/png,image/webp,application/pdf"{req}></label>'
         f'<label class="f">문서확인번호 (발급번호)</label>'
@@ -3499,7 +3452,7 @@ async def h_index(request):
   kind, line = recruit_line_web()
   mine = find_open_ticket(int(user["id"])) if user else None
   if mine:
-    cta = f'<a class="btn" href="/docs/{mine}">내 신청 보기 · 서류 제출</a>'
+    cta = f'<a class="btn" href="/docs/{mine}">📄 내 신청 보기 · 서류 제출</a>'
   elif not recruiting_now():
     cta = '<span class="btn off">지금은 접수할 수 없어요</span>'
   elif user:
@@ -3513,7 +3466,7 @@ async def h_index(request):
     for d, p in sorted(get_prices(m).items()):
       prices_html += f'<div class="price"><span>{d}일</span><b>{p:,}원</b></div>'
 
-  docs_html = "".join(f"<li>{E(d['name'])}</li>" for d in REQUIRED_DOCS.values())
+  docs_html = "".join(f"<li>📄 {E(d['name'])}</li>" for d in REQUIRED_DOCS.values())
   body = f"""
 <div class="card"><span class="pill {kind}"><i></i>{E(line)}</span>
 <h1>진행자 신청</h1>
@@ -3555,7 +3508,7 @@ def render_apply(user, err=None, values=None, status=200):
         fields += f'<textarea name="{name}" maxlength="{mx}" placeholder="{E(ph)}">{v}</textarea>'
     fields += "</div>"
 
-  err_html = f'<div class="err">{E(err)}</div>' if err else ""
+  err_html = f'<div class="err">⚠️ {E(err)}</div>' if err else ""
   body = f"""{err_html}
 <form method="post" action="/apply" enctype="multipart/form-data">
 <input type="hidden" name="csrf" value="{csrf_of(user)}">
@@ -3595,7 +3548,7 @@ async def h_apply(request):
   if mine:
     return _redirect(f"/docs/{mine}")
   if not recruiting_now():
-    return msg_page("지금은 모집 기간이 아니에요", E(recruit_line_web()[1]), user, button=("처음으로", "/"))
+    return msg_page("지금은 모집 기간이 아니에요", E(recruit_line_web()[1]), user, emoji="🌙", button=("처음으로", "/"))
   if request.method == "GET":
     return render_apply(user)
 
@@ -3645,6 +3598,7 @@ async def h_apply(request):
       "접수 완료!",
       "디스코드에 내 전용 티켓이 열렸어요.<br>티켓 안내에 따라 계좌·전화번호·거래 인증을 이어서 진행해 주세요.",
       user,
+      emoji="🎀",
       button=("내 티켓 열기", f"https://discord.com/channels/{guild.id}/{ch.id}"),
   )
 
@@ -3658,7 +3612,7 @@ async def h_docs(request):
   cid = int(request.match_info["cid"])
   st = user_ticket_state.get(cid)
   if not st or st.get("user_id") != uid:
-    return msg_page("티켓을 찾을 수 없어요", "내 티켓이 아니거나 이미 닫힌 티켓이에요.", user, 404, button=("처음으로", "/"))
+    return msg_page("티켓을 찾을 수 없어요", "내 티켓이 아니거나 이미 닫힌 티켓이에요.", user, 404, emoji="🔍", button=("처음으로", "/"))
   guild = main_guild()
   ticket_url = f"https://discord.com/channels/{guild.id if guild else 0}/{cid}"
 
@@ -3687,7 +3641,7 @@ async def h_docs(request):
           ch = bot.get_channel(cid)
           if ch:
             await ch.send(
-                f"<@{uid}> 님이 웹으로 서류를 제출했어요. ({names})\n"
+                f"📄 <@{uid}> 님이 웹으로 서류를 제출했어요. ({names})\n"
                 f"<@&{ADMIN_ROLE_ID}> 관리자 패널의 **서류 확인**으로 확인해 주세요.\n"
                 "-# 서류 원본은 채널에 올라가지 않고 암호화해서 보관돼요.",
                 allowed_mentions=discord.AllowedMentions(roles=True, users=False),
@@ -3703,14 +3657,15 @@ async def h_docs(request):
               "서류 제출 완료!" if done else "일부 제출 완료",
               "관리자가 확인하면 티켓으로 알려 드려요." if done else "남은 서류도 마저 올려 주세요.",
               user,
+              emoji="📮",
               button=("디스코드 티켓으로", ticket_url) if done else ("이어서 제출하기", f"/docs/{cid}"),
           )
 
   status_lines = "".join(
-      f"<li>{E(d['name'])} · {'제출 완료' if k in docs_of(uid) else '미제출'}</li>"
+      f"<li>{'✅' if k in docs_of(uid) else '⬜'} {E(d['name'])}</li>"
       for k, d in REQUIRED_DOCS.items()
   )
-  err_html = f'<div class="err">{E(err)}</div>' if err else ""
+  err_html = f'<div class="err">⚠️ {E(err)}</div>' if err else ""
   body = f"""{err_html}
 <div class="card"><span class="pill open"><i></i>{MEDIA_LABEL.get(st.get("media"), "")} 진행자 신청</span>
 <h1>서류 제출</h1><p class="sub">티켓에 직접 올리지 말고 여기서 올려 주세요. 암호화해서 보관하고 관리자만 볼 수 있어요.</p>
@@ -3734,7 +3689,7 @@ async def _require_admin(request):
     return None, _login_redirect(request)
   guild, m = await _member(int(user["id"]))
   if not m or not m.guild_permissions.administrator:
-    return None, msg_page("권한이 없어요", "관리자만 볼 수 있는 페이지예요.", user, 403)
+    return None, msg_page("권한이 없어요", "관리자만 볼 수 있는 페이지예요.", user, 403, emoji="🔒")
   return (user, m), None
 
 
@@ -3746,7 +3701,7 @@ async def h_admin_docs(request):
   uid = request.match_info["uid"]
   rec = doc_records.get(uid)
   if not rec:
-    return msg_page("보관 중인 서류가 없어요", "이미 파기됐거나 제출되지 않았어요.", user, 404)
+    return msg_page("보관 중인 서류가 없어요", "이미 파기됐거나 제출되지 않았어요.", user, 404, emoji="🗂️")
 
   guild = main_guild()
   if guild:
@@ -3767,7 +3722,7 @@ async def h_admin_docs(request):
   for kind, d in REQUIRED_DOCS.items():
     meta = rec.get("docs", {}).get(kind)
     if not meta:
-      cards += f'<div class="card"><h2>{E(d["name"])}</h2><p class="sub">미제출</p></div>'
+      cards += f'<div class="card"><h2>❌ {E(d["name"])}</h2><p class="sub">미제출</p></div>'
       continue
     src = f"/admin/doc/{uid}/{kind}"
     view = (
@@ -3777,7 +3732,7 @@ async def h_admin_docs(request):
     )
     at = _parse_iso(meta.get("at"))
     cards += (
-        f'<div class="card docview"><h2>{E(d["name"])}</h2><div class="meta">'
+        f'<div class="card docview"><h2>📄 {E(d["name"])}</h2><div class="meta">'
         f'문서확인번호 <b>{E(meta.get("serial", ""))}</b><br>'
         f'제출 {fmt_kst(at) if at else "-"} · 원본 파일명 {E(meta.get("name", ""))}</div>{view}</div>'
     )
@@ -3787,7 +3742,7 @@ async def h_admin_docs(request):
 {cards}
 <form method="post" action="/admin/docs/{uid}/purge" onsubmit="return confirm('이 사람의 서류를 지금 바로 파기할까요? 되돌릴 수 없어요.')">
 <input type="hidden" name="csrf" value="{csrf_of(user)}">
-<button class="btn" style="background:#e0566f" type="submit">서류 즉시 파기</button></form>"""
+<button class="btn" style="background:#e0566f" type="submit">🗑️ 서류 즉시 파기</button></form>"""
   return page("서류 확인", body, user)
 
 
@@ -3820,7 +3775,7 @@ async def h_admin_purge(request):
   if not check_csrf(user, form):
     return msg_page("만료된 페이지예요", "새로고침 후 다시 시도해 주세요.", user, 400)
   done = await purge_docs(request.match_info["uid"], "관리자 수동 파기 (웹)", admin)
-  return msg_page("파기 완료" if done else "이미 파기됐어요", "서류 파일과 기록을 모두 지웠어요.", user)
+  return msg_page("파기 완료" if done else "이미 파기됐어요", "서류 파일과 기록을 모두 지웠어요.", user, emoji="🗑️")
 
 
 async def h_privacy(request):
@@ -3844,6 +3799,7 @@ async def h_login(request):
         "관리자가 아직 디스코드 로그인 설정을 마치지 않았어요.",
         None,
         503,
+        emoji="🛠️",
     )
   nxt = request.query.get("next", "/")
   if not nxt.startswith("/") or nxt.startswith("//"):
@@ -3874,7 +3830,7 @@ async def h_callback(request):
   st = _unsign(request.cookies.get("oauth", ""))
   code = request.query.get("code")
   if not st or not code or request.query.get("state") != st.get("s"):
-    return msg_page("로그인에 실패했어요", "다시 시도해 주세요.", None, 400, button=("다시 로그인", "/login?next=/apply"))
+    return msg_page("로그인에 실패했어요", "다시 시도해 주세요.", None, 400, emoji="😢", button=("다시 로그인", "/login?next=/apply"))
   try:
     async with ClientSession() as s:
       async with s.post(
@@ -3897,7 +3853,7 @@ async def h_callback(request):
         me = await r.json()
   except Exception as e:
     print(f"[웹] 로그인 오류: {e}")
-    return msg_page("로그인에 실패했어요", "잠시 후 다시 시도해 주세요.", None, 502, button=("다시 로그인", "/login?next=/apply"))
+    return msg_page("로그인에 실패했어요", "잠시 후 다시 시도해 주세요.", None, 502, emoji="😢", button=("다시 로그인", "/login?next=/apply"))
 
   uid = str(me["id"])
   avatar = (
