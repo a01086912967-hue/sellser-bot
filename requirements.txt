@@ -1,5 +1,3 @@
-discord.py>=2.6
+discord.py
 openai
 Pillow
-aiohttp
-cryptography
