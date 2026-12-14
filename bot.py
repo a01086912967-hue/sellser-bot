@@ -2547,6 +2547,32 @@ async def send_message_as_bot(
     )
 
 
+@bot.tree.command(
+    name="데이터내보내기",
+    description="[관리자] 구매로그 봇으로 옮길 셀러 데이터 파일을 받습니다.",
+)
+@app_commands.checks.has_permissions(administrator=True)
+async def export_data(interaction: discord.Interaction):
+  save_data(force=True)
+  save_toby_memory()
+  files = []
+  for path, name in (
+      (DATA_FILE, "seller_data.json"),
+      (PRICE_FILE, "prices.json"),
+      (SLOT_FILE, "slots.json"),
+      (TOBY_MEMORY_FILE, "toby_memory.json"),
+  ):
+    if os.path.exists(path):
+      files.append(discord.File(path, filename=name))
+  await interaction.response.send_message(
+      "구매로그 봇에서 `/셀러데이터가져오기`를 쓰고 아래 파일을 같은 이름 칸에"
+      " 올려 주세요.\n-# 라이센스 · 가격 · 자리 · 모집 상태 · 토비 기억이 그대로 옮겨져요."
+      " 개인정보가 들어 있으니 다른 곳에 올리지 마세요.",
+      files=files,
+      ephemeral=True,
+  )
+
+
 @tasks.loop(seconds=20)
 async def autosave():
   save_data()
